@@ -1,0 +1,49 @@
+import java.util.Stack;
+
+public class LongestValidParentheses {
+
+    public static int longestValidParentheses(String s) {
+        // Stack stores INDICES, not characters.
+        // We start with -1 as a "base marker" — 
+        // think of it as an imaginary wall before the string begins.
+        Stack<Integer> stack = new Stack<>();
+        stack.push(-1);
+
+        int maxLength = 0;
+
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+
+            if (c == '(') {
+                // Opening bracket: just note its position,
+                // we don't know yet if it'll be matched.
+                stack.push(i);
+            } else {
+                // Closing bracket: try to match it with
+                // the last unmatched '(' by popping the stack.
+                stack.pop();
+
+                if (stack.isEmpty()) {
+                    // Stack is empty means this ')' had nothing to match.
+                    // It becomes the new "wall" — nothing before it counts.
+                    stack.push(i);
+                } else {
+                    // Stack still has something: whatever is on top now
+                    // is the last "unmatched" position before our valid run.
+                    // Valid length = current position - that position.
+                    int currentLength = i - stack.peek();
+                    maxLength = Math.max(maxLength, currentLength);
+                }
+            }
+        }
+
+        return maxLength;
+    }
+
+    // Quick test runner
+    public static void main(String[] args) {
+        System.out.println(longestValidParentheses("(()"));      // Output: 2
+        System.out.println(longestValidParentheses(")()())"));   // Output: 4
+        System.out.println(longestValidParentheses(""));         // Output: 0
+    }
+}
